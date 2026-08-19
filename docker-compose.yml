@@ -1,0 +1,19 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: localstack-lambdas
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: lambda,iam,sts,logs
+      DEBUG: "0"
+      DOCKER_HOST: unix:///var/run/docker.sock
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./scripts:/etc/localstack/init/ready.d"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
